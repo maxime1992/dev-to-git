@@ -1,6 +1,11 @@
 import { ArticlePublishedStatus, ConfigurationOptions, UpdateStatus } from './dev-to-git.interface';
 import chalk from 'chalk';
 
+const formatErrorMessage = (error: Error & { body?: { error?: unknown } }): string => {
+  const reason = error.body && error.body.error;
+  return typeof reason === 'string' && reason.trim() ? `${error.message}: ${reason}` : error.message;
+};
+
 export const formatArticlePublishedStatuses = (articlePublishedStatuses: ArticlePublishedStatus[]): string => {
   return articlePublishedStatuses
     .map(articleStatus => {
@@ -24,7 +29,7 @@ export const formatArticlePublishedStatuses = (articlePublishedStatuses: Article
             baseText +
               `encountered an error:\n` +
               `Error name: "${articleStatus.error.name}"\n` +
-              `Error message: "${articleStatus.error.message}"\n` +
+              `Error message: "${formatErrorMessage(articleStatus.error)}"\n` +
               `Error stack: "${articleStatus.error.stack}"`,
           );
           break;
